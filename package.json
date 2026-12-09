@@ -7,7 +7,7 @@
     "test:e2e": "npm run build && python e2e/servidor.py"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "typescript": "^7.0.2"
   }
 }
