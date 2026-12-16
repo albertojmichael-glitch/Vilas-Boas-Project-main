@@ -252,25 +252,25 @@ o passo a passo para preparar o ambiente, onde mexer e o que conferir antes do p
 ## arquivo confidencial (lore e spoilers)
 
 <details>
-<summary><strong>⚠️ aviso de spoiler: clique para ver a história e os finais</strong></summary>
+<summary><strong> aviso de spoiler: clique para ver a história e os finais</strong></summary>
 
 ### a tragédia do restaurante vilas boas
 
-em 1982, **renato fidelis gomes**, um engenheiro brilhante de robótica e sistemas embarcados, construiu animatrônicos avançados para um restaurante famoso em curitiba. só que faltava gente na administração, e renato teve que largar a robótica para cuidar de papéis, dinheiro e horários. o restaurante ia muito bem, era famoso e tinha proposta de abrir filiais, até que tudo desabou em 1994, com o caso mais conhecido da cidade: o **ipd**, incidente das pessoas desaparecidas. dois funcionários, entre eles o gerente renato fidelis g., e uma cliente sumiram como pó no fim do expediente. em 1995, sem clientes e com várias denúncias da vigilância sanitária, o restaurante fechou de vez, por decisão de **renato fidelis jr.**, filho do dono, com a ideia de reabrir nos anos 2000.
+em 1982, **Renato Fidelis Gomes**, um engenheiro brilhante de robótica e sistemas embarcados, construiu animatrônicos basicos a avançados para um restaurante famoso em curitiba. Só que pela falta de funcionários na administração, Renato teve que largar a robótica para cuidar de papéis, dinheiro e horários. O restaurante ia muito bem, era famoso e tinha proposta de abrir filiais, até que tudo desabou em 1994, com o caso mais conhecido da cidade: o **IPD**, incidente das pessoas desaparecidas. Três funcionários, entre eles o gerente renato, um cliente e uma garçonete sumiram como pó no fim do expediente. Em 1995, já com alta queda de clientes e com várias denúncias da vigilância sanitária, o restaurante fechou de vez, por decisão de **renato fidelis jr.**, filho do dono, com a ideia de reabrir nos anos 2000, após uma reestruturação da marca.
 
-em 2007, o restaurante está abandonado, mas *renato* e *michel* ainda cuidam do lugar e contratam serviços de limpeza e segurança. **caroline a.**, uma estudante universitária que precisava de dinheiro rápido, consegue a vaga de segurança e começa a trabalhar.
+em 2007, o restaurante está abandonado, mas *Renato Jr.* e o funcionário *Michel* ainda cuidam do lugar e contratam serviços de limpeza e segurança. **caroline A.**, uma estudante universitária que precisava de dinheiro rápido, consegue a vaga de segurança e começa a trabalhar.
 
-depois de quatro dias no emprego, caroline desaparece no restaurante e nunca mais é encontrada. nesses quatro dias, ela mandava e-mails diários para **rogério v.**, o namorado, que estava na cidade vizinha procurando trabalho. quando fica sabendo do desaparecimento, rogério não faz nada. se fecha em casa, com medo e numa depressão profunda. covarde.
+Depois de quatro dias no emprego, caroline desaparece no restaurante e nunca mais é encontrada. Nwsses quatro dias, ela mandava e-mails diários para **Rogério V.**, seu namorado, que estava na cidade vizinha procurando trabalho. Quando fica sabendo do desaparecimento, rogério não faz nada. Se fecha em casa, com medo e numa depressão profunda. Covarde.
 
-oito meses depois, rogério não aguenta mais a culpa, as noites chorando e os sonhos turbulentos. ele vai atrás da redenção pelos próprios erros e descaso: vai procurar caroline no restaurante.
+Oito meses depois, em 2008, rogério não aguenta mais a culpa, as noites chorando e os sonhos turbulentos. ele vai atrás da redenção pelos próprios erros: vai procurar caroline no restaurante.
 
 ### os finais possíveis
 
 o rumo da história depende de quão fundo o jogador decide ir na investigação. entre parênteses está o id da sala usado pela engine.
 
-- **final medíocre (`saida`)**: apavorado com o restaurante, rogério foge covardemente e volta para casa.
-- **final neutro (`final_bom`)**: rogério sobrevive até de manhã, vence a noite na sala de segurança e enfrenta todos os animatrônicos, mas não pega os "fios cortados". ao chegar ao hall de entrada, o animatrônico de caroline o cerca. os dois têm uma conversa profunda e ela o reconhece, mas a raiva fala mais alto: ela mata rogério e o condena a viver o terror dentro da máquina. o ciclo de almas presas no maquinário continua.
-- **final verdadeiro (`verdadeiro`)**: rogério consegue a chave dos fundos, vence o minigame do minotauro e pega os "fios cortados". na sala de fliperamas, passa por todos os minigames e pela prova final, o julgamento do pianista, e recebe o cartão iv. vence a noite na sala de segurança, vai ao hall de entrada, põe fogo no lugar e desliga o animatrônico onde caroline está. ela finalmente se lembra dele. sem raiva e sem lamento, os dois se despedem, o animatrônico pega fogo e todos os espíritos, inclusive o de caroline, descansam em paz.
+- **final medíocre (`saida`)**: apavorado com o restaurante, rogério foge covardemente e tenta voltar para casa.
+- **final neutro (`final_bom`)**: rogério sobrevive até de manhã, vence a noite na sala de segurança e enfrenta todos os animatrônicos, mas não pega os "fios cortados". ao chegar ao hall de entrada, o animatrônico de caroline o cerca. os dois têm uma conversa profunda e ela o reconhece, mas a raiva fala mais alto: ela mata rogério e o condena a viver o terror dentro da máquina. o ciclo de almas presas no local continua.
+- **final verdadeiro (`verdadeiro`)**: rogério consegue a chave dos fundos, vence o minigame do minotauro e pega os "fios cortados". na sala de fliperamas, passa por todos os minigames e pela prova final, o julgamento do pianista, e recebe o cartão nivel IV. vence a noite na sala de segurança, vai ao hall de entrada, põe fogo no lugar e com os fios, desliga o animatrônico onde caroline está. ela finalmente se lembra dele. sem raiva e sem lamento, os dois se despedem, o animatrônico pega fogo e todos os espíritos, inclusive o de caroline, descansam em paz.
 - **morte (`morte`)**: rogério é encontrado morto no restaurante às 8 da manhã do dia seguinte. os peritos falam em semelhanças com o ataque brutal de um predador, como um urso.
 - **final bons sonhos (`cama`)**: rogério entra na sala de descanso e decide dormir, se entregando à loucura dos pesadelos. ouve a porta abrir devagarzinho e sente braços etéreos envolvendo o pescoço.
 
