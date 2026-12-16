@@ -2,8 +2,6 @@
 
 obrigado pelo interesse em ajudar. este guia mostra como preparar o ambiente, onde fica cada coisa e o que conferir antes de abrir um pull request.
 
-o jeito de escrever do projeto está em [`instruções.md`](instruções.md). vale para README, documentação, títulos e descrições de PR, comentários de PR e comentários no código. a regra principal: todo texto começa com letra minúscula.
-
 ## preparar o ambiente
 
 você precisa de python 3.11 ou mais novo. o node.js 22 só é necessário para compilar o cliente e rodar os testes no navegador.
