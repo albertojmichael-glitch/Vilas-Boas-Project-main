@@ -1,149 +1,168 @@
-# Vilas Boas OS (v1.982)
+# vilas boas os (v1.982)
 
 ![Status](https://img.shields.io/badge/Status-Desenvolvimento-red?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.x-black?style=for-the-badge&logo=flask&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 
-> *"Rendenção dos meus erros. Perdão por não ter vindo antes."*
+> *"redenção dos meus erros. perdão por não ter vindo antes."*
 
-**Vilas Boas** é um jogo de terror psicológico, ficção interativa (*text-adventure*) e sobrevivência desenvolvido com estética retrô **MS-DOS / CRT**, arquitetura cliente-servidor desacoplada, inteligência artificial baseada em grafos (BFS) e persistência criptografada.
+**vilas boas** é um jogo de terror psicológico, ficção interativa (*text adventure*) e sobrevivência, com estética retrô de **ms-dos / crt**. tem cliente e servidor separados, uma ia que persegue o jogador pelo mapa usando busca em largura (bfs) e saves protegidos no servidor.
 
-🔗 **[Jogue Agora no Navegador](https://vilas-boas-project.vercel.app/)**
-
----
-
-## Sumário
-
-1. [Arquitetura do Projeto](#arquitetura-do-projeto)
-2. [Edição Offline](#edição-offline)
-3. [Instalação e Execução Local](#instalação-e-execução-local)
-4. [Variáveis de Ambiente](#variáveis-de-ambiente)
-5. [Testes, Cobertura e Qualidade de Código](#testes-cobertura-e-qualidade-de-código)
-6. [Mecânicas e Sistemas da Engine](#mecânicas-e-sistemas-da-engine)
-7. [Arquivo Confidencial (Lore & Spoilers)](#arquivo-confidencial-lore--spoilers)
+🔗 **[jogue agora no navegador](https://vilas-boas-project.vercel.app/)**
 
 ---
 
-## Arquitetura do Projeto
+## sumário
 
-O projeto é dividido entre o cliente web estático (hospedado na Vercel) e a API/Engine em Python (Flask):
-
-- **`server/app.py`**: Ponto de entrada da API Web (Flask / Gunicorn).
-- **`server/cli.py`**: Ponto de entrada da interface de linha de comando (CLI) para jogar diretamente no terminal.
-- **`server/app_factory.py`**: Fábrica da aplicação Flask (CORS, Rate Limiting, OAuth, headers de segurança CSP/HSTS).
-- **`server/villas_boas/`**: Núcleo da engine do jogo (parser de linguagem natural com distância de Levenshtein, IA do perseguidor por BFS, minigames e modo desenvolvedor).
-- **`server/routes/`**: Rotas da API (`/iniciar`, `/comando`, `/save/*`, `/share/*`, `/auth/*`, `/admin/*`).
-- **`server/services/`**: Persistência de saves criptografados com Fernet (AES-128-CBC + HMAC-SHA256) e worker assíncrono de telemetria.
-- **`client/`**: Interface CRT em HTML5, CSS3 e TypeScript (`client/script.ts`) com sintetizador de áudio via Web Audio API.
-- **`tests/`**: Suíte de testes automatizados (`pytest`) cobrindo engine, gameplay, rotas de API, autenticação, compartilhamento, painel admin, segurança e Redis.
+1. [arquitetura do projeto](#arquitetura-do-projeto)
+2. [edição offline](#edição-offline)
+3. [instalação e execução local](#instalação-e-execução-local)
+4. [variáveis de ambiente](#variáveis-de-ambiente)
+5. [saves: o que é cifrado, o que é assinado](#saves-o-que-é-cifrado-o-que-é-assinado)
+6. [testes, cobertura e qualidade de código](#testes-cobertura-e-qualidade-de-código)
+7. [balanceamento e simulador](#balanceamento-e-simulador)
+8. [mecânicas e sistemas da engine](#mecânicas-e-sistemas-da-engine)
+9. [validação e prontidão](#validação-e-prontidão)
+10. [operação em produção](#operação-em-produção)
+11. [como contribuir](#como-contribuir)
+12. [arquivo confidencial (lore e spoilers)](#arquivo-confidencial-lore-e-spoilers)
+13. [licença](#licença)
 
 ---
 
-## Edição Offline
+## arquitetura do projeto
 
-Jogue no Windows com o executável nativo em Rust. O jogo inclui os arquivos necessários e salva o progresso localmente. Consulte o [guia da edição offline](offline/README.md) para compilar ou baixar o artefato do GitHub Actions.
+o projeto se divide entre o cliente web estático (hospedado na vercel) e a api com a engine em python (flask):
 
-## Instalação e Execução Local
+- **`server/app.py`**: ponto de entrada da api web (flask / gunicorn).
+- **`server/cli.py`**: ponto de entrada da versão de terminal, para jogar sem navegador.
+- **`server/app_factory.py`**: fábrica da aplicação flask (cors, rate limiting, oauth, cabeçalhos de segurança csp/hsts).
+- **`server/villas_boas/`**: núcleo da engine (parser de linguagem natural com distância de levenshtein, ia da perseguidora por bfs, minigames, modo desenvolvedor e simulador).
+- **`server/data/`**: conteúdo do jogo em json (mapa, finais, minigames e balanceamento). o `server/data.py` carrega esses arquivos e guarda as artes ascii.
+- **`server/routes/`**: rotas da api (`/iniciar`, `/comando`, `/save/*`, `/share/*`, `/auth/*`, `/admin/*`).
+- **`server/services/`**: saves cifrados com fernet (aes-128-cbc + hmac-sha256), validação de saves e worker assíncrono de telemetria.
+- **`client/`**: interface crt em html5, css3 e typescript (`client/script.ts` e `client/modules/`), com sintetizador de áudio pela web audio api.
+- **`offline/`**: edição offline em rust.
+- **`tests/`**: testes automatizados com `pytest` (engine, gameplay, rotas da api, autenticação, compartilhamento, painel admin, segurança, redis e balanceamento).
+- **`e2e/`**: testes de navegador com playwright.
 
-### Pré-requisitos
+---
 
-- **Python 3.11+**
-- **Node.js 20+** (opcional, apenas para recompilar o TypeScript do cliente)
+## edição offline
 
-### 1. Clonar e configurar o ambiente Python
+dá pra jogar no windows com o executável nativo em rust. o jogo já vem com os arquivos necessários e salva o progresso localmente. veja o [guia da edição offline](offline/README.md) para compilar ou baixar o artefato do github actions.
+
+## instalação e execução local
+
+### pré-requisitos
+
+- **python 3.11+**
+- **node.js 22** (só para compilar o cliente em typescript e rodar os testes de navegador)
+
+### 1. clonar e configurar o ambiente python
 
 ```bash
 git clone https://github.com/albertojmichael-glitch/Vilas-Boas-Project-main.git
 cd Vilas-Boas-Project-main
 
 python -m venv venv
-# Linux / macOS:
+# linux / macos:
 source venv/bin/activate
-# Windows (PowerShell):
+# windows (powershell):
 .\venv\Scripts\Activate.ps1
 
 pip install -U pip
 pip install -e ".[dev]"
 ```
 
-> Também é possível usar `make setup` em ambientes Unix/WSL.
+> em unix ou wsl, `make setup` faz a mesma coisa. as dependências ficam no `pyproject.toml`; o `uv.lock` também está no repositório para quem usa o `uv sync`.
 
-### 2. Executar a API Backend (Flask)
+### 2. executar a api (flask)
 
 ```bash
 PYTHONPATH=server python server/app.py
 ```
 
-A API responderá por padrão em `http://localhost:5000` (healthcheck em `GET /ping`).
+a api responde em `http://localhost:5000` (healthcheck em `GET /ping`).
 
-### 3. Executar a versão de Terminal (CLI)
+### 3. executar a versão de terminal (cli)
 
-Para jogar diretamente no terminal sem navegador:
+para jogar direto no terminal, sem navegador:
 
 ```bash
 PYTHONPATH=server python server/cli.py
 ```
 
-### 4. Executar o Frontend
+### 4. executar o frontend
 
-Instale as dependências com `npm ci` e gere a versão para publicação com `npm run build`. A pasta `dist/` contém o cliente estático. Para jogar, o servidor HTTP também precisa encaminhar `/api/` para o Flask, como faz o rewrite em `vercel.json`.
+instale as dependências com `npm ci` e gere a versão para publicação com `npm run build`. a pasta `dist/` fica com o cliente estático. para jogar, o servidor http também precisa encaminhar `/api/` para o flask, como faz o rewrite em `vercel.json`.
 
-### Conteúdo narrativo
+### conteúdo narrativo
 
-- `server/data/game_data.json` contém o mapa, as descrições das salas e os itens.
-- `server/data/finais.pt-BR.json` define a sequência dos quatro finais. Cada etapa apresenta texto ou arte, faz uma pausa, limpa o terminal ou dispara um efeito. Uma etapa com `velocidade` anima o texto. A propriedade `conquista` mantém o identificador usado nos saves.
-- `server/data/minigames.pt-BR.json` define onde e como iniciar cada fliperama, os itens exigidos ou consumidos, as falas iniciais, as pistas do cofre e as escolhas do pianista. Para aceitar outro comando, inclua seu texto normalizado em `comandos`. Cada pergunta aponta para a próxima etapa por seu identificador.
+- `server/data/game_data.json` tem o mapa, as descrições das salas e os itens.
+- `server/data/finais.pt-BR.json` define a sequência de cada final. cada etapa mostra texto ou arte, faz uma pausa, limpa o terminal ou dispara um efeito. uma etapa com `velocidade` anima o texto. a propriedade `conquista` mantém o identificador usado nos saves.
+- `server/data/minigames.pt-BR.json` define onde e como começa cada fliperama, os itens exigidos ou gastos, as falas iniciais, as pistas do cofre e as escolhas do pianista. para aceitar outro comando, inclua o texto normalizado em `comandos`. cada pergunta aponta para a próxima etapa pelo identificador.
+- `server/data/balance_config.json` guarda os números de dificuldade (veja [balanceamento e simulador](#balanceamento-e-simulador)).
 
-As edições web e CLI usam os mesmos catálogos. Ao traduzir, preserve IDs de estado, de sala, de item e de conquista usados pela engine.
+as edições web, cli e offline usam os mesmos catálogos. ao traduzir, preserve os ids de estado, sala, item e conquista usados pela engine.
 
 ---
 
-## Variáveis de Ambiente
+## variáveis de ambiente
 
-Configure as variáveis abaixo em um arquivo `.env` (desenvolvimento) ou no painel do provedor de hospedagem (produção):
+configure as variáveis abaixo num arquivo `.env` (desenvolvimento) ou no painel do provedor de hospedagem (produção):
 
-| Variável | Obrigatória em Produção | Descrição |
+| variável | obrigatória em produção | descrição |
 | :--- | :---: | :--- |
-| `APP_ENV` | **Sim** | Define explicitamente o ambiente de execução (`production` ou `development`). |
-| `SECRET_KEY` | **Sim** | Chave secreta usada para assinar cookies de sessão Flask e HMAC. **Sem ela o servidor se recusa a iniciar em produção** (fora de produção usa uma chave de desenvolvimento e avisa no log). |
-| `SAVE_ENCRYPTION_KEY` | **Sim** | Chave secreta da cifra Fernet dos saves **guardados no banco** (desacoplada de `SECRET_KEY`). Trocá-la torna ilegíveis os saves já gravados. |
-| `SAVE_SIGNING_KEY` | Não | Chave HMAC que assina os saves exportados. Se ausente, é derivada de `SECRET_KEY` com um rótulo próprio (nunca é igual à chave de cifra). |
-| `ADMIN_TOKEN` | **Sim** | Token secreto exigido no header `X-Admin-Token` para acessar as rotas `/admin/*`. |
-| `FRONTEND_URL` | **Sim** | URL pública do frontend (ex.: `https://vilas-boas-project.vercel.app`) para CORS, validação de `Origin` e redirecionamento pós-OAuth. |
-| `ALLOWED_ORIGINS` | Não | Lista de origens adicionais permitidas no CORS e na proteção CSRF/Origin, separadas por vírgula. |
-| `SESSION_COOKIE_SAMESITE` | Não | Política `SameSite` do cookie de sessão (`Lax` por padrão; recomendado usar subdomínios próprios). |
-| `SESSION_COOKIE_DOMAIN` | Não | Domínio compartilhado do cookie de sessão (ex.: `.seudominio.com` para `jogo.seudominio.com` e `api.seudominio.com`). |
-| `DATABASE_URL` | **Sim** | URI de conexão com o banco de dados (`postgresql://...` em produção; usa SQLite local como fallback em desenvolvimento). |
-| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` / `DB_POOL_RECYCLE` / `DB_POOL_TIMEOUT` | Não | Parâmetros de pool de conexões do SQLAlchemy para PostgreSQL. |
-| `REDIS_URL` | **Sim em produção** | URI do Redis (`redis://...`) compartilhada entre os workers do Gunicorn para sessões (`RedisSessionStore`) e rate limiting (`Flask-Limiter`). |
-| `GOOGLE_CLIENT_ID` | Não | Client ID do Google OAuth 2.0 para registro de recordes no Leaderboard. |
-| `GOOGLE_CLIENT_SECRET` | Não | Client Secret do Google OAuth 2.0. |
-| `DEV_MODE_ENABLED` | Não | Define se o modo desenvolvedor pode ser ativado (`1` / `true`). Ignorado e bloqueado automaticamente quando `IS_PRODUCTION` é verdadeiro. |
-| `DEV_MODE_CODE` | Não | Código secreto personalizado necessário para ativar o modo desenvolvedor em ambiente local/teste. Não possui valor padrão. |
+| `APP_ENV` | **sim** | define o ambiente de execução (`production` ou `development`). |
+| `SECRET_KEY` | **sim** | chave que assina os cookies de sessão do flask e o hmac. **sem ela o servidor não inicia em produção** (fora de produção usa uma chave de desenvolvimento e avisa no log). |
+| `SAVE_ENCRYPTION_KEY` | **sim** | chave da cifra fernet dos saves **guardados no banco** (separada da `SECRET_KEY`). trocá-la deixa ilegíveis os saves já gravados. |
+| `SAVE_SIGNING_KEY` | não | chave hmac que assina os saves exportados. se faltar, é derivada da `SECRET_KEY` com um rótulo próprio (nunca é igual à chave de cifra). |
+| `ADMIN_TOKEN` | **sim** | token exigido no cabeçalho `X-Admin-Token` para acessar as rotas `/admin/*`. |
+| `FRONTEND_URL` | **sim** | url pública do frontend (ex.: `https://vilas-boas-project.vercel.app`), usada no cors, na validação de `Origin` e no redirecionamento depois do oauth. precisa usar https. |
+| `ALLOWED_ORIGINS` | não | origens extras permitidas no cors e na proteção csrf/origin, separadas por vírgula. |
+| `SESSION_COOKIE_SAMESITE` | não | política `SameSite` do cookie de sessão (`Lax` por padrão; o ideal é usar subdomínios próprios). |
+| `SESSION_COOKIE_DOMAIN` | não | domínio compartilhado do cookie de sessão (ex.: `.seudominio.com` para `jogo.seudominio.com` e `api.seudominio.com`). |
+| `DATABASE_URL` | **sim** | conexão com o banco (`postgresql://...` em produção; em desenvolvimento cai para um sqlite local). |
+| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` / `DB_POOL_RECYCLE` / `DB_POOL_TIMEOUT` | não | ajustes do pool de conexões do sqlalchemy para postgresql. |
+| `REDIS_URL` (ou `KV_URL`) | **sim** | redis (`redis://...`) compartilhado entre os workers do gunicorn para sessões (`RedisSessionStore`) e rate limiting (`Flask-Limiter`). |
+| `API_RATE_LIMIT` / `API_GLOBAL_RATE_LIMIT` | não | limite padrão por cliente e limite acumulado entre rotas. |
+| `TRUSTED_PROXY_HOPS` | não | quantos proxies confiáveis ficam na frente da api. começa em 0; só aumente quando esses proxies controlam o cabeçalho encaminhado. |
+| `GOOGLE_CLIENT_ID` | não | client id do google oauth 2.0, para registrar recordes no placar. |
+| `GOOGLE_CLIENT_SECRET` | não | client secret do google oauth 2.0. |
+| `OAUTH_REDIRECT_URI` | não | callback registrado no google, quando for diferente do padrão. |
+| `DEV_MODE_ENABLED` | não | permite ativar o modo desenvolvedor (`1` / `true`). é ignorado e bloqueado em produção. |
+| `DEV_MODE_CODE` | não | código para ativar o modo desenvolvedor em ambiente local ou de teste. não tem valor padrão. |
+
+para os saves continuarem valendo entre reinícios em desenvolvimento, defina uma `SECRET_KEY` fixa.
 
 ---
 
-### Saves: o que é cifrado, o que é assinado
+## saves: o que é cifrado, o que é assinado
 
-* **No servidor**, o progresso fica **cifrado** (Fernet) no banco. As chaves nunca saem do servidor.
-* **No navegador**, nada é escondido: o arquivo exportado (`formato: vilas-boas-save`, `versao: 2`) é um JSON **legível**, com uma **assinatura HMAC** do servidor. O jogador pode ler o próprio save, mas qualquer alteração invalida a assinatura.
-* **Tudo o que entra no servidor é validado** (`server/services/save_validacao.py`): importação, autosave e link compartilhado.
-  * Vida, luz, inventário, salas e conquistas precisam ser possíveis.
-  * O mapa é reconstruído do original, com só as mudanças que o próprio jogo faz.
-  * Presets de dificuldade e o perfil da "Ela" vêm do servidor.
-* **Um estado inválido nunca sobrescreve o último save bom.** Saves antigos em JSON puro ainda carregam e são migrados para o formato cifrado. Arquivos exportados no formato antigo (`dados_seguros`) continuam importáveis.
+- **no servidor**, o progresso fica **cifrado** (fernet) no banco. as chaves nunca saem do servidor.
+- **no navegador**, nada é escondido: o arquivo exportado (`formato: vilas-boas-save`, `versao: 2`) é um json **legível**, com uma **assinatura hmac** do servidor. o jogador pode ler o próprio save, mas qualquer alteração invalida a assinatura.
+- **tudo o que entra no servidor é validado** (`server/services/save_validacao.py`): importação, autosave e link compartilhado.
+  - vida, luz, inventário, salas e conquistas precisam ser possíveis.
+  - o mapa é reconstruído a partir do original, só com as mudanças que o próprio jogo faz.
+  - os presets de dificuldade e o perfil da "ela" vêm do servidor.
+- **um estado inválido nunca sobrescreve o último save bom.** saves antigos em json puro ainda carregam e são migrados para o formato cifrado. arquivos exportados no formato antigo (`dados_seguros`) continuam importáveis.
 
-## Testes, Cobertura e Qualidade de Código
+o gerenciador de saves permite retomar o autosave, desfazer a última ação salva, voltar ao início de um capítulo já alcançado e reiniciar no menu de dificuldade. escolher uma nova dificuldade substitui os marcos da partida anterior. o indicador confirma as gravações e avisa quando alguma falha. as preferências de efeitos visuais e de sons de susto ficam disponíveis antes de ligar a tv e nas configurações durante a partida.
 
-Para rodar a suíte completa de testes automatizados com relatório de cobertura:
+---
+
+## testes, cobertura e qualidade de código
+
+para rodar todos os testes automatizados com relatório de cobertura:
 
 ```bash
 PYTHONPATH=server pytest tests/ --cov=server --cov-report=term-missing -v
 ```
 
-Com o ambiente Python do projeto ativo e Node.js 22, rode os fluxos do navegador a partir da raiz do repositório.
+com o ambiente python ativo e o node.js 22, rode os fluxos de navegador a partir da raiz do repositório:
 
 ```bash
 npm ci
@@ -151,9 +170,9 @@ npx playwright install --only-shell chromium
 npm run test:e2e
 ```
 
-O Playwright compila o cliente e inicia a API com um SQLite temporário. Os testes acompanham o arquivo de save da exportação até a restauração, os quatro finais, a fuga em combate, o inventário e os seis minigames. Para reproduzir etapas avançadas, a suíte prepara um autosave e o carrega pelo menu do jogo. Cada PR executa a suíte em Chromium e publica o relatório HTML com os traces das falhas.
+o playwright compila o cliente e sobe a api com um sqlite temporário. os testes acompanham o arquivo de save da exportação até a restauração, os quatro finais, a fuga em combate, o inventário e os seis minigames. para chegar nas etapas avançadas, a suíte prepara um autosave e carrega pelo menu do jogo. cada pr roda a suíte no chromium e publica o relatório html com os traces das falhas.
 
-Para verificar formatação, lint (`ruff`) e checagem estática de tipos (`mypy`):
+para conferir lint e formatação (`ruff`) e os tipos (`mypy`):
 
 ```bash
 ruff check .
@@ -161,7 +180,7 @@ ruff format --check .
 MYPYPATH=server mypy --explicit-package-bases server/
 ```
 
-Ou utilizando o `Makefile`:
+ou pelo `Makefile`:
 
 ```bash
 make test
@@ -169,75 +188,96 @@ make lint
 make format
 ```
 
+o `make format` altera os arquivos (corrige o lint e formata com o ruff). o `make lint` só confere.
+
 ---
 
-## Balanceamento e Simulador
+## balanceamento e simulador
 
-Os números de dificuldade ficam em `server/data/balance_config.json`, compartilhado entre a edição web e a offline em Rust. O perfil de IA da "Ela" fica em `dificuldades.<MODO>.ela`. O simulador roda milhares de partidas headless e determinísticas (uma semente por partida):
+os números de dificuldade ficam em `server/data/balance_config.json`, compartilhado entre a edição web e a offline em rust. o perfil de ia da "ela" fica em `dificuldades.<MODO>.ela`. o simulador roda milhares de partidas sem interface e determinísticas (uma semente por partida):
 
 ```bash
 PYTHONPATH=server python -m villas_boas.simulacao --partidas 5000 \
     --dificuldade NORMAL PESADELO --estrategia competente aleatoria
 ```
 
-* `competente`: segue a rota do final neutro como um jogador que conhece o jogo. Reage aos avisos de passos e grades, se esconde, foge, gerencia luz e energia e paga para checar os dutos na noite de segurança.
-* `aleatoria`: passeio aleatório, a métrica original da issue #7.
+- `competente`: segue a rota do final neutro como alguém que já conhece o jogo. reage aos avisos de passos e grades, se esconde, foge, cuida da luz e da energia e paga para checar os dutos na noite de segurança.
+- `aleatoria`: passeio aleatório, a métrica original da issue #7.
 
-A meta do PESADELO é **15–30%** de vitórias para o bot `competente`; hoje está em ~27%. O NORMAL fica em ~72%. `tests/test_balanceamento.py` verifica essas faixas, ausência de travamentos e exceções, e que tropeços e o Jon não matam mais um jogador atento. O lote pesado roda com:
+a meta do pesadelo é de **15–30%** de vitórias para o bot `competente`; hoje está em ~27%. o normal fica em ~72%. o `tests/test_balanceamento.py` confere essas faixas, a ausência de travamentos e exceções, e que tropeços e o jon não matam mais um jogador atento. o lote pesado roda com:
 
 ```bash
 PYTHONPATH=server pytest -m slow tests/test_balanceamento.py
 ```
 
-## Mecânicas e Sistemas da Engine
+## mecânicas e sistemas da engine
 
-- **Parser Tolerante a Erros**: Normaliza acentuação, filtra *stopwords* e corrige erros de digitação usando distância de Levenshtein.
-- **IA de Perseguição (BFS)**: O perseguidor navega pelo grafo do mapa usando Busca em Largura (*Breadth-First Search*), alternando entre patrulha e caça conforme o nível de ruído gerado pelo jogador.
-- **Saves Criptografados e Compartilhamento Seguro**: Progresso exportado ou salvo no banco é criptografado com Fernet. Links de compartilhamento (`/share/<token>`) exigem confirmação via `POST` para evitar consumo acidental por bots de pré-visualização (WhatsApp, Discord).
-- **Modo Desenvolvedor Isolado**: Disponível exclusivamente fora de produção mediante `DEV_MODE_ENABLED=1` e `DEV_MODE_CODE` definido no ambiente. Partidas com modo dev ativo são automaticamente excluídas do leaderboard e da telemetria.
+- **parser tolerante a erros**: normaliza acentos, ignora *stopwords* e corrige erros de digitação com a distância de levenshtein.
+- **ia de perseguição (bfs)**: a perseguidora anda pelo grafo do mapa com busca em largura (*breadth-first search*), alternando entre patrulha e caça conforme o barulho que o jogador faz.
+- **saves cifrados e compartilhamento seguro**: o progresso guardado no banco é cifrado com fernet e o arquivo exportado é assinado com hmac. os links de compartilhamento (`/share/<token>`) pedem confirmação por `POST`, para que bots de pré-visualização (whatsapp, discord) não consumam o link por engano.
+- **modo desenvolvedor isolado**: só funciona fora de produção, com `DEV_MODE_ENABLED=1` e `DEV_MODE_CODE` definidos no ambiente. partidas com o modo ativo ficam fora do placar e da telemetria.
 
 ---
 
-## Arquivo Confidencial (Lore & Spoilers)
+## validação e prontidão
+
+a parte automatizada está bem coberta: engine, api, saves, segurança, os fluxos principais no chromium e o balanceamento rodam em todo pr. isso ainda não confirma a experiência real de quem joga.
+
+o que falta para fechar a validação do produto:
+
+- **testes manuais em celulares e outros navegadores** (safari no iphone, chrome no android, firefox e safari no desktop): tela, teclado virtual, áudio, saves e rede ruim.
+- **feedback de jogadores** que não conhecem o código, com pelo menos parte deles jogando no celular.
+- **prontidão operacional**: variáveis de produção, redis, healthcheck, compatibilidade dos saves entre deploys e plano para voltar à versão anterior.
+
+o passo a passo, as perguntas para os jogadores e a tabela de status estão no [roteiro de validação manual](docs/validacao-manual.md).
+
+---
+
+## operação em produção
+
+o ci roda o ruff, o mypy, o pytest, a auditoria de dependências (`pip-audit`), o build do typescript, os testes no chromium e o balanceamento. num push na main, a edição offline também precisa passar no windows e no linux. com todos os jobs aprovados, o github actions publica o mesmo sha na vercel, primeiro a api e depois o cliente. os dois projetos da vercel estão com o deploy automático pelo git desligado.
+
+no ambiente **production** do github actions, configure o secret `VERCEL_TOKEN` e as variáveis `VERCEL_ORG_ID`, `VERCEL_BACKEND_PROJECT` e `VERCEL_FRONTEND_PROJECT`. as duas últimas aceitam o nome ou o id de projetos da vercel já vinculados ao repositório, com diretório raiz `server` e a raiz do repositório, nessa ordem. o token precisa de acesso de deploy aos dois.
+
+configure as variáveis da api na vercel antes do primeiro deploy (veja [variáveis de ambiente](#variáveis-de-ambiente)) e preserve as chaves usadas pelos saves que já existem.
+
+---
+
+## como contribuir
+
+o passo a passo para preparar o ambiente, onde mexer e o que conferir antes do pull request está no [CONTRIBUTING.md](CONTRIBUTING.md). o jeito de escrever textos, comentários e prs está em [`instruções.md`](instruções.md).
+
+---
+
+## arquivo confidencial (lore e spoilers)
 
 <details>
-<summary><strong>⚠️ AVISO DE SPOILER — Clique para expandir os detalhes da história e enredo</strong></summary>
+<summary><strong>⚠️ aviso de spoiler: clique para ver a história e os finais</strong></summary>
 
-### A Tragédia do Restaurante Vilas Boas
+### a tragédia do restaurante vilas boas
 
-Na década de 1982, **Renato Fidelis Gomes**, um engenheiro brilhante na área de robótica e sistemas embarcados, construiu animatrônicos avançados para o restaurante famoso em Curiiba. Porém, por conta de não haver ajudantes e trabalhadores na area de administração do local, Renato teve que abandonar a robotica e focar em papeis, dinheiro e tempo. O restaurante estava indo muito bem, famoso e tendo proposta de criar filiais, desabou em 1994, onde ocorreu o incidente mais famoso da cidade de Curtiba, o **IPD**, incidente das pessoas desaparecidas, onde 2 funcionarios, incluindo o gerente Renato Fidelis G. E uma cliente, desapareceram como pó ao fim do expediente. Em 1995, sem fluxo de clientes, e com diversas denuncias pela vigilancia sanitaria, o restaurante fechou definitivamente, com decisão de **Renato Fidelis Jr**, filho do dono, com previsão de abrir novamente nos anos 2000.
+em 1982, **renato fidelis gomes**, um engenheiro brilhante de robótica e sistemas embarcados, construiu animatrônicos avançados para um restaurante famoso em curitiba. só que faltava gente na administração, e renato teve que largar a robótica para cuidar de papéis, dinheiro e horários. o restaurante ia muito bem, era famoso e tinha proposta de abrir filiais, até que tudo desabou em 1994, com o caso mais conhecido da cidade: o **ipd**, incidente das pessoas desaparecidas. dois funcionários, entre eles o gerente renato fidelis g., e uma cliente sumiram como pó no fim do expediente. em 1995, sem clientes e com várias denúncias da vigilância sanitária, o restaurante fechou de vez, por decisão de **renato fidelis jr.**, filho do dono, com a ideia de reabrir nos anos 2000.
 
-Em 2007, o restaurante está abandonado, mas com o *Renato* e *Michel* cuidando do restaurante, contratando serviços de limpeza e segurança. **Caroline A.**, uma estudante universitária, precisando de dinheiro rapido, consegue a vaga de segurança no restaurante, e logo começa a trabalhar. 
-Caroline, após 4 dias sendo segurança, desaparece no restaurante, e não é mais achada. Nesses 4 dias, ela enviava diarimente emails para **Rogerio V.** Seu namorado que estava na cidade vizinha a procura de trabalho. Ao saber do desaparecimento, Rogerio não faz nada, se reclusa em casa, com medo e depressão profundo, covarde.
+em 2007, o restaurante está abandonado, mas *renato* e *michel* ainda cuidam do lugar e contratam serviços de limpeza e segurança. **caroline a.**, uma estudante universitária que precisava de dinheiro rápido, consegue a vaga de segurança e começa a trabalhar.
 
-8 meses após Caroline desaparecer, Rogério não aguenta mais sentir culpa, afundando em suas lagrimas toda noite, e sonhos turbulentos, e vai a procura da sua redenção de seus erros e relapso, ele vai atrás de Caroline no restaurante.
+depois de quatro dias no emprego, caroline desaparece no restaurante e nunca mais é encontrada. nesses quatro dias, ela mandava e-mails diários para **rogério v.**, o namorado, que estava na cidade vizinha procurando trabalho. quando fica sabendo do desaparecimento, rogério não faz nada. se fecha em casa, com medo e numa depressão profunda. covarde.
 
+oito meses depois, rogério não aguenta mais a culpa, as noites chorando e os sonhos turbulentos. ele vai atrás da redenção pelos próprios erros e descaso: vai procurar caroline no restaurante.
 
-### Os Finais Possíveis: O progresso da história depende de quão fundo o jogador decide ir na investigação:
+### os finais possíveis
 
-- **Final Mediocre (`saida`)**: Rogerio, com medo e apavorado com o ambiente do restaurante, foge covardemente, e vai embora novamente para casa. 
-- **Final Neutro (`final_neutro`)**: Rogério sobrevive até de manhã, vencendo a noite na sala de segurança, enfrentando todos os animatronicos, porém, sem pegar o item "fios cortados", ao chegar ao hall de entrada, o animatronico de caroline o cerca, tendo um dialogo profundo, reconhecendo o protagonista, porém, sua raiva sobresai, matando rogerio na sua frente, e o condenando a viver o terror em maquina. O ciclo de almas presas no maquinário permanece intacto.
-- **Final Verdadeiro (`Libertação`)**: Rogerio consegue a chave dos fundos, vence o minigame do minotauro pegando os "fios cortados", vai na sala de fliperamas, faz cada um dos minigames, conseguindo passar na prova final, o julgamento do pianista, recebendo o cartão IV. Indo para sala de segurança, vencendo a noite, e indo ao hall de entrada, ateia fogo no local, e desliga o animatronico onde Caroline está, fazendo ela finalmente se recordar dele. Sem raiva e sem lamento, os dois se despedem, o animatronico pega fogo, e todos os espiritos, incluindo de caroline, descansam em paz.
-- **Morte (`Assasinado`)**: Rogério é encontrado morto no restaurante as 8 da manhã do dia seguinte. Especialistas forenses relatam semelhanças com um ataque brutal feito por um predador, como um urso.
-- **Final Bons Sonhos (`Durma...`)**: Rogério entra na sala de descanso, e decide dormir, preferindo entregar-se à insanidade dos pesadelos, ouvindo a porta da sala abrindo devargarzinho, sentindo braços etereos envolvendo seu pescoço.
+o rumo da história depende de quão fundo o jogador decide ir na investigação. entre parênteses está o id da sala usado pela engine.
+
+- **final medíocre (`saida`)**: apavorado com o restaurante, rogério foge covardemente e volta para casa.
+- **final neutro (`final_bom`)**: rogério sobrevive até de manhã, vence a noite na sala de segurança e enfrenta todos os animatrônicos, mas não pega os "fios cortados". ao chegar ao hall de entrada, o animatrônico de caroline o cerca. os dois têm uma conversa profunda e ela o reconhece, mas a raiva fala mais alto: ela mata rogério e o condena a viver o terror dentro da máquina. o ciclo de almas presas no maquinário continua.
+- **final verdadeiro (`verdadeiro`)**: rogério consegue a chave dos fundos, vence o minigame do minotauro e pega os "fios cortados". na sala de fliperamas, passa por todos os minigames e pela prova final, o julgamento do pianista, e recebe o cartão iv. vence a noite na sala de segurança, vai ao hall de entrada, põe fogo no lugar e desliga o animatrônico onde caroline está. ela finalmente se lembra dele. sem raiva e sem lamento, os dois se despedem, o animatrônico pega fogo e todos os espíritos, inclusive o de caroline, descansam em paz.
+- **morte (`morte`)**: rogério é encontrado morto no restaurante às 8 da manhã do dia seguinte. os peritos falam em semelhanças com o ataque brutal de um predador, como um urso.
+- **final bons sonhos (`cama`)**: rogério entra na sala de descanso e decide dormir, se entregando à loucura dos pesadelos. ouve a porta abrir devagarzinho e sente braços etéreos envolvendo o pescoço.
 
 </details>
 
 ---
 
-## Licença
+## licença
 
-Distribuído sob a licença Apache 2.0. Veja o arquivo [LICENSE](LICENSE) para mais informações.
-
-
----
-
-## Operação em produção
-
-O CI executa Ruff, Mypy, Pytest, o build TypeScript, os testes Chromium e o balanceamento. Em um push na main, a edição offline também precisa passar em Windows e Linux. Com todos os jobs aprovados, o GitHub Actions publica o mesmo SHA na Vercel, primeiro a API e depois o cliente. Os dois projetos desativam o deploy automático pelo Git.
-
-No ambiente GitHub Actions **production**, configure o secret VERCEL_TOKEN e as variáveis VERCEL_ORG_ID, VERCEL_BACKEND_PROJECT e VERCEL_FRONTEND_PROJECT. As duas últimas aceitam os nomes ou IDs de projetos Vercel existentes vinculados ao repositório, com diretórios raiz server e raiz do repositório, respectivamente. O token precisa de acesso de deploy aos dois. Configure as variáveis da API na Vercel antes do primeiro deploy. Preserve as chaves usadas pelos saves existentes. Para persistência entre reinícios em desenvolvimento, defina SECRET_KEY estável.
-
-Em produção, FRONTEND_URL deve usar HTTPS. REDIS_URL (ou KV_URL) compartilha sessões e contadores de requisições. API_RATE_LIMIT e API_GLOBAL_RATE_LIMIT configuram os limites padrão por cliente e o acumulado entre rotas. TRUSTED_PROXY_HOPS inicia em 0. Configure o número de proxies confiáveis da implantação apenas quando eles controlam o cabeçalho encaminhado. OAUTH_REDIRECT_URI permite configurar o callback registrado no Google.
-
-O gerenciador de saves permite retomar o autosave, desfazer a última ação salva, voltar ao início de um capítulo alcançado e reiniciar no menu de dificuldade. Escolher uma nova dificuldade substitui os marcos da partida anterior. O indicador confirma gravações e sinaliza falhas. As preferências de efeitos visuais e sons de susto ficam disponíveis antes de ligar a TV e nas configurações durante a partida.
+distribuído sob a licença apache 2.0. veja o arquivo [LICENSE](LICENSE) para mais informações.
